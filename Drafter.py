@@ -99,5 +99,66 @@ def our_agent(state: AgentState) -> AgentState:
 
 
 
+def should_continue(state: AgentState) -> str:
+    """Determine if we should continue or end the conversation """
+
+    messages = state["messages"]
+
+    if not messages:
+        return "continue"
+
+    # This looks for the most recent tool message....
+    for message in reversed(messages):
+        # ...and checks if this is a ToolMessage resulting from save
+        if (isinstance(message, ToolMessage) and
+            "saved" in message.content.lower() and 
+             "document" in messages.content.lower()):
+            return "end" # goes to the end edge which leads to the endpoint
+
+    return "continue"
 
 
+def print_messages(messages):
+    """Function I made to print the messages in a more readable format"""
+
+    if not messages:
+        return
+
+    for message in messages[-3:]:
+        if isinstance(message, ToolMessage):
+            print(f"\n⚒️ TOOL RESULT: {messages.content}")
+
+
+graph = StateGraph(AgentState)
+
+graph.add_node("agent", our_agent)
+graph.add_node("tools", ToolNode(tools))
+graph.set_entry_point("agent")
+
+graph.add_edge("agent", "tools")
+
+graph.add_conditional_edges(
+    "tools",
+    should_continue,
+    {
+        "continue": "agent",
+        "end": END,
+    }
+)
+
+app = graph.compile()
+
+
+def run_document_agent():
+    print("\n ====================== DRAFTER =====================")
+
+    state = {"messages": []}
+
+    for step in app.stream(state, stream_mode="values"):
+        if "messages" in step:
+            print_messages(step["messages"])
+
+    print("\n ================== DRAFTER FINISHED ================")
+
+if __name__ == "__main__":
+    run_document_agent()

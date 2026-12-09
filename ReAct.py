@@ -22,6 +22,8 @@ if not api_key:
     raise ValueError("OPENAI_API_KEY : not loaded , try again")
 print("OPENAI_API_KEY : succesfully loaded")
 
+
+
 class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], add_messages]
 
@@ -85,5 +87,4 @@ graph.add_conditional_edges(
 graph.add_edge("tools", "our_agent")
 
 app = graph.compile()
-
 

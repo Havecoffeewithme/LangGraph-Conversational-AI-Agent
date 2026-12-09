@@ -6,7 +6,18 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "langchain>=1.5.2",
+    "langchain-community>=0.4.2",
     "langchain-openai>=1.8.5",
+    "langchain-text-splitters>=1.2.0",
     "langgraph>=1.2.24",
+    "pypdf>=7.3.0",
     "python-dotenv>=1.2.4",
+    "langchain-chroma",
+    "chromadb",
+    "bcrypt<5.1",
+]
+
+[tool.uv]
+required-environments = [
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'"
 ]
