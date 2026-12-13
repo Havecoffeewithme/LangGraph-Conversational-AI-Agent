@@ -223,7 +223,11 @@ def running_agent():
         print(result['messages'][-1].content)
 
 
-running_agent()
+
+
+
+if __name__ == "__main__":
+    running_agent()
 
 
 
